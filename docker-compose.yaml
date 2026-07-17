@@ -5,6 +5,8 @@ services:
     container_name: wg-portal
     image: wgportal/wg-portal:latest
     restart: unless-stopped
+    env_file:
+      - .env
     logging:
       options:
         max-size: "10m"
