@@ -1,54 +1,56 @@
-name: wg-portal
+│name: wg-portal                                                                                                             │
+│                                                                                                                            │
+│services:                                                                                                                   │
+│  wg-portal:                                                                                                                │
+│    image: wgportal/wg-portal:latest                                                                                        │
+│    container_name: wg-portal                                                                                               │
+│    env_file:                                                                                                               │
+│      - .env                                                                                                                │
+│    restart: unless-stopped                                                                                                 │
+│    logging:                                                                                                                │
+│      options:                                                                                                              │
+│        max-size: "10m"                                                                                                     │
+│        max-file: "3"                                                                                                       │
+│    cap_add:                                                                                                                │
+│      - NET_ADMIN                                                                                                           │
+│    network_mode: host                                                                                                      │
+│#    networks:                                                                                                              │
+│#      - nginx-network                                                                                                      │
+│#      - wg-network                                                                                                         │
+│#    ports:                                                                                                                 │
+│#      - "51820-51830:51820-51830/udp"                                                                                      │
+│#      - "0.0.0.0:8888:80/tcp"                                                                                              │
+│#    sysctls:                                                                                                               │
+│#      - net.ipv4.conf.all.src_valid_mark=1                                                                                 │
+│    volumes:                                                                                                                │
+│      - wg-data:/app/data                                                                                                   │
+│      - wg-conf:/app/conf                                                                                                   │
+│    labels:                                                                                                                 │
+│      - "xyz.laskaratos.wg-portal.description = Wireguard-Portal wg and webUI container"    
 
-services:
-  wg-portal:
-    container_name: wg-portal
-    image: wgportal/wg-portal:latest
-    restart: unless-stopped
-    env_file:
-      - .env
-    logging:
-      options:
-        max-size: "10m"
-        max-file: "3"
-    cap_add:
-      - NET_ADMIN
-    sysctls:
-      - net.ipv4.conf.all.src_valid_mark=1
-    volumes:
-      - wireguard:/etc/wireguard
-      - wg-portal-data:/app/data
-      - wg-portal-config:/app/config
-    networks:
-      - reverseproxy_nginx
-    ports:
-      - "51822:51822"
-    expose:
-      - "80"
-    labels:
-      xyz.laskaratos.wgportal.description: "wg-portal integrated wireguard with management UI"
-networks:
-  reverseproxy_nginx:
-    external: true
-
-volumes:
-  wg-portal-data:
-    driver: local
-    labels:
-      xyz.laskaratos.wgportal.description: "Permanent storage for wg-portal data"
-  wg-portal-config:
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: /srv/configs/wg-portal
-    labels: 
-      xy.laskaratos.wgportal.description: "wg-portal configurations permanent volume"
-  wireguard:
-    driver: local
-    driver_opts:
-      type: none
-      o: bind
-      device: /srv/data/wg-portal/wireguard
-
-
+│#networks:                                                                                                                  │
+│#  nginx-network:                                                                                                           │
+│#    external: true                                                                                                         │
+│#  wg-network:                                                                                                              │
+│#    name: wg-network                                                                                                       │
+│#    driver: host                                                                                                           │
+│#    labels:                                                                                                                │
+│#      - "xyz.laskaratos.wg-portal.description = Wireguard-Portal docker network"                                           │
+│                                                                                                                            │
+│volumes:                                                                                                                    │
+│  wg-data:                                                                                                                  │
+│    name: "wg-data"                                                                                                         │
+│    driver_opts:                                                                                                            │
+│      type: "none"                                                                                                          │
+│      o: "bind"                                                                                                             │
+│      device: "/srv/data/wg-data"                                                                                           │
+│    labels:                                                                                                                 │
+│      - "xyz.laskaratos.wg-portal.description: Wireguard-Portal persistent data storage"                                    │
+│  wg-conf:                                                                                                                  │
+│    name: "wg-conf"                                                                                                         │
+│    driver_opts:                                                                                                            │
+│      type: "none"                                                                                                          │
+│      o: "bind"                                                                                                             │
+│      device: "/srv/configs/wg-conf"                                                                                        │
+│    labels:                                                                                                                 │
+│      - "xyz.laskaratos.wg-portal.description: Wireguard-Portal configurations persistent storage"    
